@@ -1,0 +1,5 @@
+{
+  "name": "Smart Resume Builder",
+  "description": "A real-time, interactive resume builder with live preview, PDF export, and customizable sections.",
+  "requestFramePermissions": []
+}
