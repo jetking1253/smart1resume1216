@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -25,38 +25,204 @@
       body {
         font-family: 'Inter', sans-serif;
       }
-      /* Print styles to ensure only the resume prints */
+
+      .resume-editable[data-empty="true"]::before {
+        content: attr(data-placeholder);
+        color: #94a3b8;
+      }
+
+      .theme-dark body {
+        background: #020617;
+        color: #e2e8f0;
+        color-scheme: dark;
+      }
+
+      .theme-dark :where(.bg-white, .bg-gray-50, .bg-slate-50):not(.resume-page):not(.resume-page *) {
+        background-color: #0f172a !important;
+      }
+
+      .theme-dark :where(.bg-slate-100, .bg-gray-100):not(.resume-page):not(.resume-page *) {
+        background-color: #020617 !important;
+      }
+
+      .theme-dark :where(.bg-slate-200, .bg-gray-200):not(.resume-page):not(.resume-page *) {
+        background-color: #1e293b !important;
+      }
+
+      .theme-dark :where(.bg-blue-50, .bg-purple-50):not(.resume-page):not(.resume-page *) {
+        background-color: rgba(37, 99, 235, 0.14) !important;
+      }
+
+      .theme-dark :where(.hover\:bg-gray-50:hover, .hover\:bg-gray-100:hover, .hover\:bg-slate-100:hover):not(.resume-page):not(.resume-page *) {
+        background-color: #1e293b !important;
+      }
+
+      .theme-dark :where(.hover\:bg-blue-50:hover, .hover\:bg-blue-100:hover, .hover\:bg-purple-100:hover):not(.resume-page):not(.resume-page *) {
+        background-color: rgba(59, 130, 246, 0.2) !important;
+      }
+
+      .theme-dark :where(.border-gray-100, .border-gray-200, .border-gray-300, .border-slate-200, .border-blue-100, .border-purple-100):not(.resume-page):not(.resume-page *) {
+        border-color: #334155 !important;
+      }
+
+      .theme-dark :where(.text-gray-400, .text-gray-500, .text-slate-400, .text-slate-500):not(.resume-page):not(.resume-page *) {
+        color: #94a3b8 !important;
+      }
+
+      .theme-dark :where(.text-gray-600, .text-gray-700, .text-slate-600, .text-slate-700):not(.resume-page):not(.resume-page *) {
+        color: #cbd5e1 !important;
+      }
+
+      .theme-dark :where(.text-gray-800, .text-gray-900, .text-slate-800, .text-slate-900, .text-slate-950):not(.resume-page):not(.resume-page *) {
+        color: #f8fafc !important;
+      }
+
+      .theme-dark :where(input, textarea, select):not(.resume-page):not(.resume-page *) {
+        background-color: #111827 !important;
+        border-color: #334155 !important;
+        color: #e2e8f0 !important;
+      }
+
+      .theme-dark :where(input, textarea)::placeholder {
+        color: #64748b;
+      }
+
+      .theme-dark .shadow-sm:not(.resume-page),
+      .theme-dark .shadow-lg:not(.resume-page),
+      .theme-dark .shadow-2xl:not(.resume-page) {
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35) !important;
+      }
+
+      .theme-dark .print-area {
+        background-color: #020617 !important;
+      }
+
+      .theme-dark .resume-page {
+        background-color: #ffffff !important;
+        color: #334155 !important;
+      }
+
+      .word-preview-print-area .docx-wrapper {
+        min-height: 100%;
+      }
+
+      .word-preview-print-area section.docx {
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+      }
+
+      @page {
+        size: A4;
+        margin: 0;
+      }
+
       @media print {
-        @page {
-          margin: 0;
-          size: auto;
+        html,
+        body,
+        #root {
+          width: 210mm;
+          min-height: 297mm;
+          background: #fff !important;
         }
-        body {
-          background: white;
-          -webkit-print-color-adjust: exact;
-          print-color-adjust: exact;
+
+        body * {
+          visibility: hidden !important;
         }
-        .no-print {
+
+        .print-area,
+        .print-area * {
+          visibility: visible !important;
+        }
+
+        .print-area {
+          position: absolute !important;
+          inset: 0 auto auto 0 !important;
+          width: 210mm !important;
+          height: auto !important;
+          overflow: visible !important;
+          padding: 0 !important;
+          background: #fff !important;
+        }
+
+        .resume-page {
+          width: 210mm !important;
+          max-width: none !important;
+          min-height: 297mm !important;
+          box-shadow: none !important;
+          break-after: page;
+          page-break-after: always;
+        }
+
+        .resume-page:last-child {
+          break-after: auto;
+          page-break-after: auto;
+        }
+
+        .resume-editable {
+          outline: none !important;
+          box-shadow: none !important;
+          background: transparent !important;
+        }
+
+        .print-boundary {
           display: none !important;
         }
-        .print-container {
+
+        html.word-preview-active,
+        html.word-preview-active body,
+        html.word-preview-active #root {
+          width: auto !important;
+          min-height: 0 !important;
+          background: #fff !important;
+        }
+
+        html.word-preview-active .print-area,
+        html.word-preview-active .print-area * {
+          visibility: hidden !important;
+        }
+
+        html.word-preview-active .word-preview-modal,
+        html.word-preview-active .word-preview-shell,
+        html.word-preview-active .word-preview-scroll,
+        html.word-preview-active .word-preview-print-area,
+        html.word-preview-active .word-preview-print-area * {
+          visibility: visible !important;
+        }
+
+        html.word-preview-active .word-preview-modal,
+        html.word-preview-active .word-preview-shell,
+        html.word-preview-active .word-preview-scroll,
+        html.word-preview-active .word-preview-print-area {
+          position: static !important;
+          inset: auto !important;
+          width: auto !important;
+          height: auto !important;
+          max-width: none !important;
+          min-height: 0 !important;
+          overflow: visible !important;
+          padding: 0 !important;
+          background: #fff !important;
           box-shadow: none !important;
-          margin: 0 !important;
-          width: 100% !important;
-          max-width: 100% !important;
-          border: none !important;
-          padding: 0 !important; /* Let the internal padding handle margins */
         }
-        
-        /* Pagination Control */
-        .break-inside-avoid {
-          break-inside: avoid;
-          page-break-inside: avoid; /* Legacy support */
+
+        html.word-preview-active .word-preview-chrome {
+          display: none !important;
         }
-        
-        .break-before-auto {
-          break-before: auto;
-          page-break-before: auto;
+
+        html.word-preview-active .word-preview-print-area .docx-wrapper {
+          padding: 0 !important;
+          background: #fff !important;
+        }
+
+        html.word-preview-active .word-preview-print-area section.docx {
+          margin: 0 auto !important;
+          box-shadow: none !important;
+          break-after: page;
+          page-break-after: always;
+        }
+
+        html.word-preview-active .word-preview-print-area section.docx:last-child {
+          break-after: auto;
+          page-break-after: auto;
         }
       }
     </style>
@@ -67,13 +233,13 @@
     "react-dom/": "https://esm.sh/react-dom@18.2.0/",
     "react": "https://esm.sh/react@18.2.0",
     "react/": "https://esm.sh/react@18.2.0/",
-    "lucide-react": "https://esm.sh/lucide-react@0.344.0?external=react,react-dom",
-    "react-to-print": "https://esm.sh/react-to-print@2.14.15?external=react,react-dom"
+    "lucide-react": "https://esm.sh/lucide-react@0.344.0?external=react,react-dom"
   }
 }
 </script>
 </head>
   <body class="bg-slate-100 text-slate-800">
     <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
   </body>
 </html>

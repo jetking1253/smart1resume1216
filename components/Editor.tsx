@@ -1,17 +1,19 @@
 import React, { useRef } from 'react';
 import { Plus, Trash2, Upload, X } from 'lucide-react';
-import { ResumeData, Experience, Education, Language } from '../types';
+import { ResumeData, Experience, Project, Education, CustomSection } from '../types';
 import { TRANSLATIONS } from '../constants';
+import { compactSkillList } from '../parsers/skillExtraction';
 
 interface EditorProps {
   data: ResumeData;
   setData: React.Dispatch<React.SetStateAction<ResumeData>>;
-  lang: Language;
+  className?: string;
+  scrollMode?: 'self' | 'parent';
 }
 
-export const Editor: React.FC<EditorProps> = ({ data, setData, lang }) => {
+export const Editor: React.FC<EditorProps> = ({ data, setData, className = '', scrollMode = 'self' }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const t = TRANSLATIONS[lang];
+  const t = TRANSLATIONS.zh;
 
   // --- Handlers ---
 
@@ -59,7 +61,7 @@ export const Editor: React.FC<EditorProps> = ({ data, setData, lang }) => {
     setData((prev) => ({ ...prev, experience: [newExp, ...prev.experience] }));
   };
 
-  const updateExperience = (id: string, field: keyof Experience, value: any) => {
+  const updateExperience = <K extends keyof Experience>(id: string, field: K, value: Experience[K]) => {
     setData((prev) => ({
       ...prev,
       experience: prev.experience.map((exp) =>
@@ -72,6 +74,36 @@ export const Editor: React.FC<EditorProps> = ({ data, setData, lang }) => {
     setData((prev) => ({
       ...prev,
       experience: prev.experience.filter((exp) => exp.id !== id),
+    }));
+  };
+
+  // Project Handlers
+  const addProject = () => {
+    const newProject: Project = {
+      id: Date.now().toString(),
+      name: '',
+      role: '',
+      startDate: '',
+      endDate: '',
+      current: false,
+      description: '',
+    };
+    setData((prev) => ({ ...prev, projects: [newProject, ...prev.projects] }));
+  };
+
+  const updateProject = <K extends keyof Project>(id: string, field: K, value: Project[K]) => {
+    setData((prev) => ({
+      ...prev,
+      projects: prev.projects.map((project) =>
+        project.id === id ? { ...project, [field]: value } : project
+      ),
+    }));
+  };
+
+  const removeProject = (id: string) => {
+    setData((prev) => ({
+      ...prev,
+      projects: prev.projects.filter((project) => project.id !== id),
     }));
   };
 
@@ -120,8 +152,45 @@ export const Editor: React.FC<EditorProps> = ({ data, setData, lang }) => {
     }));
   };
 
+  const compactSkills = () => {
+    setData((prev) => {
+      return { ...prev, skills: compactSkillList(prev.skills) };
+    });
+  };
+
+  // Custom Section Handlers
+  const addCustomSection = () => {
+    const newSection: CustomSection = {
+      id: `custom-${Date.now()}`,
+      title: '自定义模块',
+      content: '',
+    };
+    setData((prev) => ({ ...prev, customSections: [...prev.customSections, newSection] }));
+  };
+
+  const updateCustomSection = <K extends keyof CustomSection>(id: string, field: K, value: CustomSection[K]) => {
+    setData((prev) => ({
+      ...prev,
+      customSections: prev.customSections.map((section) =>
+        section.id === id ? { ...section, [field]: value } : section
+      ),
+    }));
+  };
+
+  const removeCustomSection = (id: string) => {
+    setData((prev) => ({
+      ...prev,
+      customSections: prev.customSections.filter((section) => section.id !== id),
+    }));
+  };
+
+  const containerClassName =
+    scrollMode === 'self'
+      ? `h-full overflow-y-auto p-6 bg-white border-r border-gray-200 custom-scrollbar ${className}`
+      : `min-h-full p-6 bg-white ${className}`;
+
   return (
-    <div className="h-full overflow-y-auto p-6 bg-white border-r border-gray-200 custom-scrollbar">
+    <div className={containerClassName}>
       <h2 className="text-lg font-bold text-gray-800 mb-6 uppercase tracking-wider border-b pb-2">{t.editorTitle}</h2>
 
       {/* Personal Details */}
@@ -303,6 +372,83 @@ export const Editor: React.FC<EditorProps> = ({ data, setData, lang }) => {
         </div>
       </section>
 
+      {/* Projects */}
+      <section className="mb-8">
+        <div className="flex justify-between items-center mb-4">
+          <h3 className="text-md font-semibold text-gray-700">{t.projects}</h3>
+          <button
+            onClick={addProject}
+            className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800 font-medium"
+          >
+            <Plus size={16} /> {t.add}
+          </button>
+        </div>
+
+        <div className="space-y-4">
+          {data.projects.map((project) => (
+            <div key={project.id} className="p-4 border border-gray-200 rounded-lg bg-gray-50 relative group">
+              <button
+                onClick={() => removeProject(project.id)}
+                className="absolute top-2 right-2 text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+              >
+                <Trash2 size={16} />
+              </button>
+
+              <div className="grid grid-cols-1 gap-3">
+                <input
+                  type="text"
+                  placeholder={t.placeholders.projectName}
+                  value={project.name}
+                  onChange={(e) => updateProject(project.id, 'name', e.target.value)}
+                  className="w-full p-2 bg-white border border-gray-300 rounded text-sm font-medium"
+                />
+                <input
+                  type="text"
+                  placeholder={t.placeholders.projectRole}
+                  value={project.role}
+                  onChange={(e) => updateProject(project.id, 'role', e.target.value)}
+                  className="w-full p-2 bg-white border border-gray-300 rounded text-sm"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="month"
+                    value={project.startDate}
+                    onChange={(e) => updateProject(project.id, 'startDate', e.target.value)}
+                    className="w-full p-2 bg-white border border-gray-300 rounded text-sm text-gray-600"
+                  />
+                  <div className="flex items-center gap-2">
+                    {!project.current && (
+                      <input
+                        type="month"
+                        value={project.endDate}
+                        onChange={(e) => updateProject(project.id, 'endDate', e.target.value)}
+                        className="w-full p-2 bg-white border border-gray-300 rounded text-sm text-gray-600"
+                      />
+                    )}
+                    <label className="flex items-center gap-1 text-xs whitespace-nowrap cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={project.current}
+                        onChange={(e) => updateProject(project.id, 'current', e.target.checked)}
+                        className="rounded text-blue-600 focus:ring-blue-500"
+                      />
+                      {t.current}
+                    </label>
+                  </div>
+                </div>
+                <textarea
+                  placeholder={t.placeholders.projectDesc}
+                  rows={3}
+                  value={project.description}
+                  onChange={(e) => updateProject(project.id, 'description', e.target.value)}
+                  className="w-full p-2 bg-white border border-gray-300 rounded text-sm"
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Education */}
       <section className="mb-8">
         <div className="flex justify-between items-center mb-4">
@@ -355,8 +501,16 @@ export const Editor: React.FC<EditorProps> = ({ data, setData, lang }) => {
       </section>
 
       {/* Skills */}
-      <section>
-        <h3 className="text-md font-semibold text-gray-700 mb-4">{t.skills}</h3>
+      <section className="mb-8">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-md font-semibold text-gray-700">{t.skills}</h3>
+          <button
+            onClick={compactSkills}
+            className="text-sm text-blue-600 hover:text-blue-800 font-medium"
+          >
+            {t.compactSkills}
+          </button>
+        </div>
         <input
           type="text"
           placeholder={t.placeholders.skill}
@@ -374,6 +528,48 @@ export const Editor: React.FC<EditorProps> = ({ data, setData, lang }) => {
                 <X size={14} />
               </button>
             </span>
+          ))}
+        </div>
+      </section>
+
+      {/* Custom Sections */}
+      <section>
+        <div className="flex justify-between items-center mb-4">
+          <h3 className="text-md font-semibold text-gray-700">自定义模块</h3>
+          <button
+            onClick={addCustomSection}
+            className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800 font-medium"
+          >
+            <Plus size={16} /> {t.add}
+          </button>
+        </div>
+
+        <div className="space-y-4">
+          {data.customSections.map((section) => (
+            <div key={section.id} className="p-4 border border-gray-200 rounded-lg bg-gray-50 relative group">
+              <button
+                onClick={() => removeCustomSection(section.id)}
+                className="absolute top-2 right-2 text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+              >
+                <Trash2 size={16} />
+              </button>
+              <div className="grid grid-cols-1 gap-3">
+                <input
+                  type="text"
+                  placeholder="模块标题"
+                  value={section.title}
+                  onChange={(event) => updateCustomSection(section.id, 'title', event.target.value)}
+                  className="w-full p-2 bg-white border border-gray-300 rounded text-sm font-medium"
+                />
+                <textarea
+                  placeholder="模块内容"
+                  rows={4}
+                  value={section.content}
+                  onChange={(event) => updateCustomSection(section.id, 'content', event.target.value)}
+                  className="w-full p-2 bg-white border border-gray-300 rounded text-sm"
+                />
+              </div>
+            </div>
           ))}
         </div>
       </section>

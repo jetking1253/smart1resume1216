@@ -11,6 +11,10 @@ node_modules
 dist
 dist-ssr
 *.local
+tmp/
+
+# Local proprietary font retained for compatibility testing only.
+public/fonts/ArialUnicode.ttf
 
 # Editor directories and files
 .vscode/*
