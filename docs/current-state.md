@@ -1,18 +1,12 @@
 # Current State
 
-This document records the current local SmartResume implementation before any schema or product refactor. The current local working tree is the source of truth.
+This document records the current local SmartResume implementation. The current local working tree is the source of truth.
 
 ## Repository State
 
-- Branch: `main`, tracking `origin/main`.
-- Recent commits:
-  - `7e88b5c feat: Initialize Smart Resume Builder project`
-  - `a399b84 Initial commit`
-- Current unstaged changes:
-  - Modified: `App.tsx`, `README.md`, `components/Editor.tsx`, `components/ImportModal.tsx`, `constants.ts`, `index.html`, `package.json`, `tsconfig.json`, `types.ts`, `vite.config.ts`
-  - Deleted: `components/Preview.tsx`
-  - Added but untracked: `.env.example`, `AGENTS.md`, `PLAN.md`, `STATUS.md`, `components/JDAnalysisModal.tsx`, `components/PDFDownloadButton.tsx`, `components/PDFPreviewPane.tsx`, `components/ParseReviewModal.tsx`, `components/ResumePDF.tsx`, `components/VersionCompareModal.tsx`, `docs/current-state.md`, `eslint.config.js`, `package-lock.json`, `parsers/`, `public/fonts/`, `schemas/`, `storage/`, `tailoring/`
-- Staged changes: none at inspection time.
+- Branch: `codex/smartresume-career-workflow`, tracking `origin/codex/smartresume-career-workflow`.
+- Published baseline: `92a7d0b feat: stabilize SmartResume workspace and PDF flow`.
+- The baseline preserves the authoritative local implementation while excluding `.env.local`, generated `tmp/` files, and the local proprietary Arial font.
 
 ## Framework, Dependencies, and Scripts
 
@@ -22,6 +16,7 @@ Runtime dependencies:
 
 - `react` `18.2.0`
 - `react-dom` `18.2.0`
+- `react-router-dom` `^6.30.4`
 - `lucide-react` `0.344.0`
 - `@react-pdf/renderer` `^3.1.10`
 - `docx` `^9.7.1`
@@ -64,45 +59,46 @@ TypeScript is configured in `tsconfig.json` with `strict` enabled. The project u
   - Keeps an import map for React and lucide, although the Vite entry point now loads `/index.tsx`.
   - Uses `lang="zh-CN"`.
 - `index.tsx`
-  - Mounts `<App />` inside `React.StrictMode`.
+  - Mounts `<App />` inside `React.StrictMode` and `BrowserRouter`.
 - `App.tsx`
-  - Owns `resumeData` state.
-  - Owns `workspace` state for version selection.
+  - Owns the shared `resumeData`, workspace, selected-version, locale, parse-review, and theme state.
   - Initializes through `loadResumeDataForEditor(localStorage, INITIAL_DATA)`.
   - Valid legacy `smartResumeData` is migrated into `smartResumeWorkspaceV1` without deleting the legacy key.
   - Invalid localStorage data falls back to `INITIAL_DATA` without crashing.
-  - Renders a fixed header, left editor panel, right A4-style preview panel, and `ImportModal`.
-  - Keeps the editor UI on `TRANSLATIONS.zh` while the fixed PDF template has explicit `中文版本` and `English Version` outputs.
-  - Reset clears `smartResumeData` and restores `INITIAL_DATA`.
-  - Smart Import stores parsed output as a review draft first.
-  - Confirming the review draft updates the current editor state and saves Master Resume persistence.
-  - Header version selector controls the right-side preview and PDF export target.
-  - The right side renders only the authoritative React PDF artifact with PDF.js canvases.
-  - App owns the generated immutable PDF artifact and passes that exact object to the header action and final-PDF dialog.
-  - App compares the desired snapshot hash with the displayed artifact and disables export while they differ.
-  - Ignores the legacy `smartResumeLayout` preference and always builds PDF snapshots from `FIXED_RESUME_LAYOUT`.
-  - The prior DOM reference preview and Word download choices are no longer reachable from the live UI.
+  - Defines the five workflow routes and keeps one state source while users move between pages.
+  - Confirmed imports save Master Resume and return to `/resume`.
+  - JD version creation remains derived from Master Resume and never replaces it.
+- `components/AppShell.tsx`
+  - Provides persistent navigation, active-route state, and the global light/dark toggle.
+- `pages/ResumeWorkspacePage.tsx`
+  - Owns route-local PDF synchronization and immutable artifact state.
+  - Renders the editor, selected-version control, fixed locale controls, exact PDF.js preview, comparison dialog, and final-PDF action.
+  - Ignores the legacy `smartResumeLayout` preference and always builds snapshots from `FIXED_RESUME_LAYOUT`.
 - `components/Editor.tsx`
   - Edits personal details, photo, experience, projects, education, and skills.
   - Adds/removes experience, project, and education entries.
   - Adds skills with Enter, removes skills individually, and can compact skills by deduplicating and filtering overlong items.
   - Uses Chinese section labels from `TRANSLATIONS.zh`, but several field labels and placeholders are still hardcoded in English.
-- `components/ImportModal.tsx`
+- `pages/ImportPage.tsx`
   - Provides text and image tabs.
   - Text tab posts pasted resume text to `/api/parse-resume`.
   - Image tab converts the uploaded file to a data URL and posts it to `/api/parse-resume`.
   - Shows inline errors for empty input and API failures.
-  - On success, calls `onImport(result.resumeData)` and closes the modal; App opens the review flow.
+  - On success, stores parsed output as a review draft; App opens the existing confirmation layer.
 - `components/ParseReviewModal.tsx`
   - Lets users review and edit parsed data before it becomes the current Master Resume.
   - Shows lightweight current-vs-parsed counts and reuses the existing `Editor` for corrections.
   - Cancel leaves the current editor state unchanged.
   - Confirm saves the draft as Master Resume.
-- `components/JDAnalysisModal.tsx`
+- `pages/JDAnalysisPage.tsx`
   - Lets users paste one JD.
   - Runs deterministic mock fit analysis against the current Master Resume.
   - Shows requirement matches and generated low-risk patches.
   - Creates a JD-specific tailored version without replacing the current Master Resume.
+- `pages/WorkflowContextPage.tsx`
+  - Provides separate `/resume-optimization` and `/interview-prep` page surfaces.
+  - Shows the selected Master Resume/JD-version context without invoking an AI service yet.
+  - Keeps future AI actions disabled until their validated API contracts and review flows are implemented.
 - `components/VersionCompareModal.tsx`
   - Shows patch-level differences between Master Resume and the selected tailored version.
   - Makes linked patch reasons visible.
@@ -230,7 +226,7 @@ Based on the current diff from `HEAD`, the local version differs from the origin
 - Removed the language toggle.
 - Removed mock language switching from English to Chinese demo data.
 - Removed mock Smart Import data and the delayed fake parser.
-- Added real pasted-text and image upload inputs in `ImportModal`.
+- Added real pasted-text and image upload inputs on the Smart Import page.
 - Added a local Vite `/api/parse-resume` proxy that calls OpenAI Responses API.
 - Added `.env.example` for OpenAI credentials.
 - Added `package-lock.json`.
@@ -241,14 +237,15 @@ Based on the current diff from `HEAD`, the local version differs from the origin
 
 ## Current Working Features
 
-- App shell loads as a two-panel resume editor and preview.
+- App shell exposes independent routes for resume editing, Smart Import, JD analysis, resume optimization, and interview preparation.
+- The `/resume` route loads as a two-panel resume editor and exact PDF preview.
 - Users can edit personal details, experience, projects, education, skills, and profile photo in the editor.
 - Users can add and remove experience entries, project entries, education entries, and skills.
 - Users can compact skills to keep the list shorter and more professional.
 - Users can select a Chinese or English PDF template version; this localizes headings, contact labels, skill-group labels, and `至今` / `Present` without rewriting resume evidence.
 - PDF font size, line height, section spacing, section order, visibility, and photo coordinates are fixed and have no user-facing adjustment controls.
 - Reset restores the built-in sample data and removes `smartResumeData` from localStorage.
-- Smart Import modal accepts pasted text or an uploaded image.
+- Smart Import page accepts pasted text, Markdown/TXT files, or an uploaded image.
 - Without `OPENAI_API_KEY`, the import endpoint returns a visible error instead of silently using mock data.
 - The live preview is the exact React PDF output rendered with PDF.js; there is no HTML resume preview.
 - The live UI exposes only the final PDF; its right-side display, dialog, download, and print actions reuse one immutable artifact.
@@ -264,6 +261,7 @@ Based on the current diff from `HEAD`, the local version differs from the origin
 - Imported parser output now requires review and explicit confirmation before it updates the current editor state.
 - A deterministic one-JD mock tailoring flow exists and stores tailored snapshots in `tailoredVersions`.
 - Version comparison UI exists for selected tailored versions.
+- Resume optimization and interview preparation currently have route-level context pages only; their AI actions remain intentionally disabled.
 - The migration path for existing `smartResumeData` is additive and preserves the legacy key.
 - Persistent data and API responses are not yet validated at the live app boundary.
 - TypeScript strict mode is enabled.

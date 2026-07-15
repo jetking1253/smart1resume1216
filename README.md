@@ -27,6 +27,16 @@ The AI import feature calls the local Vite endpoint `/api/parse-resume`, which u
 
 OpenAI calls are proxied through the local Vite endpoint so the API key is not exposed in browser code.
 
+## Workflow Pages
+
+- `/resume` - Master Resume editor, version selection, exact PDF preview, comparison, and export.
+- `/import` - pasted-text, Markdown/TXT, and image resume import followed by confirmation.
+- `/jd-analysis` - deterministic JD fit analysis and derived-version creation.
+- `/resume-optimization` - resume/JD context surface reserved for the validated AI optimization flow.
+- `/interview-prep` - final-resume/JD context surface reserved for interview preparation generation.
+
+The optimization and interview actions are intentionally disabled until their AI response schemas, evidence rules, and review flows are implemented.
+
 ## Document Export
 
 - The UI exposes one final-PDF workflow only; the separate editable preview and Word download choices have been removed.

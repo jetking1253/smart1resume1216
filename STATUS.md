@@ -824,6 +824,7 @@ Automated verification:
 - `npm run typecheck` - passed.
 - `npm run test` - passed, 12 test files and 62 tests.
 - `npm run build` - passed; expected lazy React PDF/PDF.js chunk-size warnings remain.
+
 - `git diff --check` - passed.
 
 Manual verification:
@@ -923,3 +924,33 @@ Verification commands:
 - `npm run typecheck` - passed.
 - `npm run test` - passed, 13 test files and 78 tests.
 - `npm run build` - passed; expected lazy React PDF/PDF.js chunk-size warnings remain.
+
+## 2026-07-15 Career Workflow Routing
+
+Implemented:
+
+- Added React Router and a persistent application shell with active navigation and global theme control.
+- Added independent `/resume`, `/import`, `/jd-analysis`, `/resume-optimization`, and `/interview-prep` routes.
+- Moved the live Smart Import and deterministic JD analysis workflows from top-level modals into independent pages.
+- Kept one shared Resume Workspace state source across all routes.
+- Kept parsed-resume review as an explicit confirmation layer before Master Resume is saved.
+- Kept JD versions derived from Master Resume and added a direct return to the selected version on the resume page.
+- Added context-only resume optimization and interview preparation pages. Their AI actions remain disabled until the dedicated validated APIs and evidence review flows are implemented.
+- Added route rendering tests for every workflow URL.
+- Raised the React Router minimum to `6.30.4`; `npm audit` reports zero known vulnerabilities.
+
+Automated verification:
+
+- `npm run lint` - passed with no warnings.
+- `npm run typecheck` - passed.
+- `npm run test` - passed, 14 test files and 84 tests.
+- `npm run build` - passed; expected React PDF/PDF.js chunk-size warnings remain.
+
+Manual verification:
+
+- Confirmed all five navigation links update the URL and render the corresponding independent page.
+- Confirmed Smart Import text entry enables analysis without invoking the API during the smoke test.
+- Confirmed deterministic JD analysis renders score, requirement matches, and patches without creating a persisted test version.
+- Confirmed the resume route regenerates the exact PDF preview and reports `预览已同步 · 3 页`.
+- Confirmed the workflow pages fit a 390 x 844 viewport without document-level horizontal overflow.
+- Confirmed there are no new browser errors; the existing Tailwind CDN production warning remains.

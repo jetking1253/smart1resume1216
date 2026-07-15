@@ -151,7 +151,7 @@ Purpose:
 
 Current files likely affected:
 
-- `components/ImportModal.tsx`
+- `pages/ImportPage.tsx`
 - `vite.config.ts`
 - New parser modules, likely `parsers/mockResumeParser.ts` and `parsers/openAiResumeParser.ts`.
 - Schema module from Task 1.
@@ -204,7 +204,7 @@ Purpose:
 Current files likely affected:
 
 - `App.tsx`
-- `components/ImportModal.tsx`
+- `pages/ImportPage.tsx`
 - New review component, likely `components/ParseReview.tsx`.
 - Editor or shared field components if extracted.
 - Persistence module.
@@ -235,7 +235,7 @@ Rollback risk:
 Task 4 status:
 
 - Added `components/ParseReviewModal.tsx`.
-- `ImportModal` no longer causes parsed output to directly replace the current editor state.
+- The Smart Import page no longer causes parsed output to directly replace the current editor state.
 - Parsed output is stored as a draft in `App.tsx`.
 - Canceling review clears the draft and preserves the current editor state.
 - Confirming review saves the draft through `saveMasterResumeData`, updates current editor state, and writes Master Resume persistence.
@@ -290,7 +290,7 @@ Task 5 status:
 - Added `applyPatchesToMasterResume` as an isolated pure helper.
 - Generated patches only use existing resume evidence and currently use `emphasize` operations.
 - Unsupported JD requirements are reported as unmatched and do not create fabricated resume content.
-- Added `components/JDAnalysisModal.tsx`.
+- Added the original JD analysis component, now migrated to `pages/JDAnalysisPage.tsx`.
 - Added a header entry point for JD analysis.
 - Created JD-specific `TailoredResumeVersion` snapshots and persisted them in `tailoredVersions`.
 - Confirmed tailored version persistence validates that the version belongs to the current Master Resume.
@@ -364,7 +364,7 @@ Task 6 status:
 - Font registration and load checks are centralized, and unsupported settings are reported instead of silently falling back.
 - Static deployment no longer needs LibreOffice for the active PDF path.
 - Removed the editable DOM preview mode and all Word download choices at the user's request.
-- Lifted the generated immutable PDF artifact into `App.tsx`; the final-PDF dialog cannot regenerate or substitute a different file.
+- Lifted the generated immutable PDF artifact into `pages/ResumeWorkspacePage.tsx`; the final-PDF dialog cannot regenerate or substitute a different file.
 - Replaced the former font, size, spacing, section-order, visibility, and photo-position controls with two fixed PDF language versions.
 - The shared React PDF component draws vector icons for summary, experience, projects, education, skills, and custom headings.
 - Personal information renders as an unheaded page-intro block in a fixed section order.
@@ -372,3 +372,75 @@ Task 6 status:
 - Version/template/hash diagnostics and the visible compatibility-font notice were removed from the toolbar and final-PDF dialog.
 - Added fixed Chinese and English template copy for headings, contact labels, skill categories, and current-date labels without translating user evidence.
 - Replaced zero-width CJK break preparation with deterministic fixed-width wrapping that does not add English hyphens to Chinese lines.
+
+## Career Workflow Expansion
+
+### Phase 1: Separate Workflow Pages
+
+Status: completed.
+
+- Added React Router with persistent navigation.
+- Added `/resume`, `/import`, `/jd-analysis`, `/resume-optimization`, and `/interview-prep`.
+- Moved Smart Import and JD analysis from top-level modals to independent pages.
+- Kept one shared Resume Workspace state source and left persistence/schema behavior unchanged.
+- Added context-only optimization and interview pages; their AI actions remain disabled.
+
+### Phase 2: Strategic JD Analysis API
+
+Purpose:
+
+- Implement the user-provided senior recruiter/career strategist JD-analysis prompt through a dedicated server-side workflow.
+
+Acceptance criteria:
+
+- Zod validates a structured report containing role positioning, weighted responsibilities, must-have and nice-to-have skills, experience, culture, pressure, value, recommendation, and strategic advice.
+- The raw JD is sent only after explicit user action and is never logged.
+- The page distinguishes source JD text, model analysis, and locally derived resume evidence.
+- Analysis failure cannot create or mutate a resume version.
+
+Non-goals:
+
+- Do not optimize the resume in the JD-analysis request.
+- Do not scrape job sites or add company intelligence from unverified sources.
+
+### Phase 3: Evidence-Grounded Resume Optimization
+
+Purpose:
+
+- Implement the user-provided recruiter/ATS optimization prompt as a separate workflow that consumes Master Resume plus one confirmed JD analysis.
+
+Acceptance criteria:
+
+- Model output is validated as proposed patches, not a replacement Master Resume object.
+- Every proposal links to source resume evidence and relevant JD requirements.
+- Unsupported employers, titles, dates, metrics, skills, degrees, and achievements are rejected.
+- The user reviews and confirms patches before a new `TailoredResumeVersion` is saved.
+- Master Resume remains unchanged.
+
+Non-goals:
+
+- Do not silently apply rewritten text.
+- Do not fabricate metrics or infer missing career facts.
+
+### Phase 4: Interview Preparation Generation
+
+Purpose:
+
+- Implement the user-provided interview-coach prompt from one confirmed JD and one selected final tailored resume version.
+
+Acceptance criteria:
+
+- Zod validates positioning, a 90-second introduction, predicted questions, evidence-linked examples, STAR guidance, pressure tests, reverse questions, match summary, and final checklist.
+- Resume evidence references remain traceable to the selected immutable version.
+- Generated preparation content is stored separately and cannot mutate any resume version.
+
+Non-goals:
+
+- Do not add live audio/video interviewing in this phase.
+- Do not add authentication, database sync, or interview recording.
+
+### Phase 5: Workflow History, Privacy, and Regression Coverage
+
+- Add versioned persisted records for JD reports, optimization runs, and interview guides only after their schemas stabilize.
+- Add request cancellation, typed errors, retry boundaries, and explicit data-sending notices.
+- Add API contract tests, evidence/no-fabrication tests, route tests, and end-to-end workflow tests.
